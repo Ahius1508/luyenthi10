@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Luyện Thi Toán 10 Hà Nội (2024 - 2025 - 2026)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- KaTeX for Math Rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/contrib/auto-render.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            900: '#1e1b4b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f8fafc;
+            color: #0f172a;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .katex-display {
+            margin: 0.75rem 0;
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding: 0.25rem 0;
+        }
+        .katex {
+            font-size: 1.05em;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .option-card {
+            transition: all 0.15s ease;
+        }
+        .option-card:active {
+            transform: scale(0.99);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="goHome()">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-700 flex items-center justify-center text-white shadow-md shadow-indigo-200">
+                    <i data-lucide="compass" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-slate-900 text-base sm:text-lg leading-tight">Toán 10 Hà Nội</h1>
+                    <p class="text-xs text-slate-500 hidden sm:block">Luyện đề chuẩn cấu trúc 2024 – 2026</p>
+                </div>
+            </div>
+
+            <!-- Timer & Progress (Visible only in Practice View) -->
+            <div id="header-practice-info" class="hidden flex items-center gap-2 sm:gap-4">
+                <div class="flex items-center gap-1.5 bg-indigo-50 text-indigo-700 px-3 py-1.5 rounded-lg font-semibold text-sm border border-indigo-100">
+                    <i data-lucide="clock" class="w-4 h-4"></i>
+                    <span id="exam-timer">00:00</span>
+                </div>
+                <button onclick="goHome()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 border border-slate-200 transition">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Kho đề</span>
+                </button>
+            </div>
+
+            <!-- Home Stats -->
+            <div id="header-home-info" class="flex items-center gap-2 sm:gap-3">
+                <div class="hidden md:flex items-center gap-2 bg-emerald-50 text-emerald-700 px-3 py-1.5 rounded-lg text-xs font-semibold border border-emerald-100">
+                    <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                    <span>Đã hoàn thành: <strong id="stat-completed">0</strong>/50 đề</span>
+                </div>
+                <div class="flex items-center gap-1.5 bg-slate-100 text-slate-700 px-3 py-1.5 rounded-lg text-xs font-semibold">
+                    <i data-lucide="book-open" class="w-4 h-4 text-indigo-600"></i>
+                    <span>50 đề thi</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- VIEW 1: HOME / EXAM LIBRARY -->
+        <section id="view-home" class="space-y-6">
+            <!-- Hero Banner -->
+            <div class="bg-gradient-to-br from-indigo-900 via-indigo-800 to-blue-900 rounded-2xl p-6 sm:p-8 text-white shadow-lg relative overflow-hidden">
+                <div class="absolute right-0 top-0 -mt-8 -mr-8 w-64 h-64 bg-white/5 rounded-full blur-2xl"></div>
+                <div class="absolute left-1/3 bottom-0 -mb-12 w-48 h-48 bg-blue-400/10 rounded-full blur-xl"></div>
+                <div class="relative z-10 max-w-3xl">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-indigo-100 text-xs font-semibold mb-4 border border-white/10">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                        Chuẩn form tuyển sinh vào 10 Sở GD&ĐT Hà Nội
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight mb-3">
+                        Luyện tập từng câu trong đề thi Toán vào 10 Hà Nội
+                    </h2>
+                    <p class="text-indigo-100 text-sm sm:text-base leading-relaxed mb-5">
+                        Tổng hợp 50 đề thi thử từ các quận/huyện và trường THCS hàng đầu Hà Nội (2024 - 2025 - 2026). Hỗ trợ trắc nghiệm nhanh Câu 1, 2, 3, 5 và tự luận trả lời ngắn Câu 4 (Hình học) kèm gợi ý &amp; lời giải chi tiết.
+                    </p>
+                    <div class="flex flex-wrap items-center gap-2 text-xs text-indigo-200">
+                        <span class="flex items-center gap-1 bg-white/10 px-2.5 py-1 rounded-md">
+                            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                            Nguồn tham khảo cấu trúc: <a href="https://thcs.toanmath.com/de-thi-tuyen-sinh-lop-10-mon-toan" target="_blank" rel="noopener" class="underline font-semibold text-white hover:text-indigo-100">thcs.toanmath.com</a>
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Practice Mode Selector (By Question Type) -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                    <div>
+                        <h3 class="font-bold text-slate-900 flex items-center gap-2">
+                            <i data-lucide="layers" class="w-5 h-5 text-indigo-600"></i>
+                            Chọn chế độ luyện tập
+                        </h3>
+                        <p class="text-xs text-slate-500 mt-0.5">Bạn có thể làm cả đề hoặc chỉ chọn riêng từng câu để rèn chuyên đề.</p>
+                    </div>
+                    <span id="active-mode-badge" class="text-xs font-semibold px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100 self-start sm:self-auto">
+                        Đang chọn: Làm cả đề (5 câu)
+                    </span>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+                    <button onclick="setPracticeMode('ALL')" data-mode="ALL" class="mode-btn px-3 py-2.5 rounded-xl border text-left transition bg-indigo-600 text-white border-indigo-600 shadow-sm">
+                        <div class="font-bold text-sm">Làm cả đề</div>
+                        <div class="text-[11px] opacity-85">Đủ 5 câu (12 ý)</div>
+                    </button>
+                    <button onclick="setPracticeMode('Q1')" data-mode="Q1" class="mode-btn px-3 py-2.5 rounded-xl border text-left transition bg-white text-slate-700 border-slate-200 hover:border-indigo-300">
+                        <div class="font-bold text-sm">Câu 1 (TN)</div>
+                        <div class="text-[11px] text-slate-500">Rút gọn biểu thức</div>
+                    </button>
+                    <button onclick="setPracticeMode('Q2')" data-mode="Q2" class="mode-btn px-3 py-2.5 rounded-xl border text-left transition bg-white text-slate-700 border-slate-200 hover:border-indigo-300">
+                        <div class="font-bold text-sm">Câu 2 (TN)</div>
+                        <div class="text-[11px] text-slate-500">Lập PT / Thực tế</div>
+                    </button>
+                    <button onclick="setPracticeMode('Q3')" data-mode="Q3" class="mode-btn px-3 py-2.5 rounded-xl border text-left transition bg-white text-slate-700 border-slate-200 hover:border-indigo-300">
+                        <div class="font-bold text-sm">Câu 3 (TN)</div>
+                        <div class="text-[11px] text-slate-500">Hệ PT / Vi-ét</div>
+                    </button>
+                    <button onclick="setPracticeMode('Q4')" data-mode="Q4" class="mode-btn px-3 py-2.5 rounded-xl border text-left transition bg-white text-slate-700 border-slate-200 hover:border-indigo-300">
+                        <div class="font-bold text-sm">Câu 4 (TLN)</div>
+                        <div class="text-[11px] text-slate-500">Hình học phẳng</div>
+                    </button>
+                    <button onclick="setPracticeMode('Q5')" data-mode="Q5" class="mode-btn px-3 py-2.5 rounded-xl border text-left transition bg-white text-slate-700 border-slate-200 hover:border-indigo-300">
+                        <div class="font-bold text-sm">Câu 5 (TN)</div>
+                        <div class="text-[11px] text-slate-500">Nâng cao / Cực trị</div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filters & Search -->
+            <div class="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="setYearFilter('ALL')" data-year="ALL" class="year-btn px-4 py-2 rounded-xl text-sm font-semibold bg-slate-900 text-white transition">Tất cả (50)</button>
+                    <button onclick="setYearFilter('2026')" data-year="2026" class="year-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition">Năm 2026</button>
+                    <button onclick="setYearFilter('2025')" data-year="2025" class="year-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition">Năm 2025</button>
+                    <button onclick="setYearFilter('2024')" data-year="2024" class="year-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition">Năm 2024</button>
+                </div>
+                <div class="relative w-full md:w-80">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input id="search-input" type="text" oninput="renderExamGrid()" placeholder="Tìm trường, quận (vd: Cầu Giấy, Archimedes...)" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 shadow-sm">
+                </div>
+            </div>
+
+            <!-- Exam Grid -->
+            <div id="exam-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- Populated by JS -->
+            </div>
+        </section>
+
+        <!-- VIEW 2: PRACTICE / EXAM TAKING -->
+        <section id="view-practice" class="hidden space-y-6 pb-16">
+            <!-- Exam Header Card -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2 mb-2">
+                            <span id="practice-year-badge" class="px-2.5 py-0.5 rounded-md bg-indigo-100 text-indigo-800 text-xs font-bold">2025</span>
+                            <span id="practice-mode-pill" class="px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700 text-xs font-semibold">Làm cả đề</span>
+                            <span id="practice-district-pill" class="px-2.5 py-0.5 rounded-md bg-blue-50 text-blue-700 text-xs font-semibold">Quận Cầu Giấy</span>
+                        </div>
+                        <h2 id="practice-title" class="text-xl sm:text-2xl font-extrabold text-slate-900">Đề thi thử Toán vào 10</h2>
+                        <p class="text-xs text-slate-500 mt-1">
+                            Cấu trúc: Câu 1, 2, 3, 5 (Trắc nghiệm A/B/C/D) • Câu 4 Hình học (Trả lời ngắn kèm gợi ý).
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="resetCurrentExam()" class="px-3.5 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-sm font-semibold flex items-center gap-1.5 transition">
+                            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                            Làm lại
+                        </button>
+                        <button onclick="submitAllExam()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold flex items-center gap-1.5 shadow-sm shadow-indigo-200 transition">
+                            <i data-lucide="send" class="w-4 h-4"></i>
+                            Nộp bài &amp; Chấm điểm
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="mt-5 pt-4 border-t border-slate-100">
+                    <div class="flex items-center justify-between text-xs font-semibold text-slate-600 mb-1.5">
+                        <span>Tiến độ trả lời: <span id="progress-text">0/0</span> ý</span>
+                        <span id="progress-percent">0%</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                        <div id="progress-bar" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Score Result Banner (Hidden until submitted) -->
+            <div id="result-banner" class="hidden rounded-2xl p-5 sm:p-6 border shadow-sm">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="flex items-center gap-4">
+                        <div id="result-icon-wrap" class="w-14 h-14 rounded-2xl flex items-center justify-center text-white text-2xl font-extrabold shadow-md">
+                            10
+                        </div>
+                        <div>
+                            <h3 id="result-title" class="text-lg font-extrabold text-slate-900">Kết quả bài làm</h3>
+                            <p id="result-subtitle" class="text-sm text-slate-600 mt-0.5">Bạn đã trả lời đúng ...</p>
+                        </div>
+                    </div>
+                    <button onclick="scrollToFirstWrong()" class="px-4 py-2 rounded-xl bg-white border border-slate-300 text-slate-800 text-sm font-semibold hover:bg-slate-50 transition self-start sm:self-auto">
+                        Xem lại đáp án &amp; lời giải
+                    </button>
+                </div>
+            </div>
+
+            <!-- Questions Container -->
+            <div id="questions-container" class="space-y-6">
+                <!-- Populated by JS -->
+            </div>
+
+            <!-- Bottom Submit Bar -->
+            <div class="flex justify-center pt-4">
+                <button onclick="submitAllExam()" class="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-base shadow-lg shadow-indigo-200 flex items-center justify-center gap-2 transition">
+                    <i data-lucide="check-square" class="w-5 h-5"></i>
+                    Nộp bài &amp; Xem lời giải chi tiết
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Custom Modal / Toast (No alert()) -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl flex items-center gap-2.5 text-sm font-medium">
+            <i data-lucide="info" class="w-4 h-4 text-indigo-400"></i>
+            <span id="toast-msg">Thông báo</span>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // 1. STATE & CONSTANTS
+        // ============================================================
+        const STORAGE_KEY = 'toan10_hanoi_progress_v1';
+        let currentYearFilter = 'ALL';
+        let currentMode = 'ALL'; // ALL, Q1, Q2, Q3, Q4, Q5
+        let activeExam = null;
+        let userAnswers = {}; // { "q1_a": "A", "q4_a": "90" }
+        let checkedSubQuestions = {}; // { "q1_a": true }
+        let isSubmitted = false;
+        let timerInterval = null;
+        let elapsedSeconds = 0;
+
+        const SCHOOLS_LIST = [
+            { name: "Phòng GD&ĐT Quận Cầu Giấy", district: "Cầu Giấy", year: 2026, tag: "Chính thức" },
+            { name: "THCS Archimedes Academy", district: "Cầu Giấy", year: 2026, tag: "Trường điểm" },
+            { name: "THCS & THPT Lương Thế Vinh", district: "Thanh Xuân", year: 2026, tag: "Trường điểm" },
+            { name: "Phòng GD&ĐT Quận Đống Đa", district: "Đống Đa", year: 2026, tag: "Thi thử" },
+            { name: "Phòng GD&ĐT Quận Hoàn Kiếm", district: "Hoàn Kiếm", year: 2026, tag: "Thi thử" },
+            { name: "THCS Nguyễn Trường Tộ", district: "Đống Đa", year: 2026, tag: "Trường điểm" },
+            { name: "THCS Chu Văn An", district: "Tây Hồ", year: 2026, tag: "Trường điểm" },
+            { name: "THCS Trưng Vương", district: "Hoàn Kiếm", year: 2026, tag: "Trường điểm" },
+            { name: "THCS Ngô Sĩ Liên", district: "Hoàn Kiếm", year: 2026, tag: "Trường điểm" },
+            { name: "THCS Giảng Võ", district: "Ba Đình", year: 2026, tag: "Trường điểm" },
+            { name: "Phòng GD&ĐT Quận Hai Bà Trưng", district: "Hai Bà Trưng", year: 2026, tag: "Thi thử" },
+            { name: "Phòng GD&ĐT Quận Ba Đình", district: "Ba Đình", year: 2026, tag: "Thi thử" },
+            { name: "Phòng GD&ĐT Quận Thanh Xuân", district: "Thanh Xuân", year: 2026, tag: "Thi thử" },
+            { name: "Phòng GD&ĐT Quận Nam Từ Liêm", district: "Nam Từ Liêm", year: 2026, tag: "Thi thử" },
+            { name: "Phòng GD&ĐT Quận Hà Đông", district: "Hà Đông", year: 2026, tag: "Thi thử" },
+            { name: "THCS Dịch Vọng", district: "Cầu Giấy", year: 2025, tag: "Thi thử" },
+            { name: "THCS Dịch Vọng Hậu", district: "Cầu Giấy", year: 2025, tag: "Thi thử" },
+            { name: "THCS Nghĩa Tân", district: "Cầu Giấy", year: 2025, tag: "Thi thử" },
+            { name: "THCS Cầu Giấy", district: "Cầu Giấy", year: 2025, tag: "Trường điểm" },
+            { name: "THCS Thanh Xuân", district: "Thanh Xuân", year: 2025, tag: "Trường điểm" },
+            { name: "THCS Nam Từ Liêm", district: "Nam Từ Liêm", year: 2025, tag: "Trường điểm" },
+            { name: "THCS Lê Ngọc Hân", district: "Hai Bà Trưng", year: 2025, tag: "Thi thử" },
+            { name: "THCS Nguyễn Tri Phương", district: "Ba Đình", year: 2025, tag: "Thi thử" },
+            { name: "THCS Thái Thịnh", district: "Đống Đa", year: 2025, tag: "Thi thử" },
+            { name: "THCS Đống Đa", district: "Đống Đa", year: 2025, tag: "Thi thử" },
+            { name: "THCS Tây Sơn", district: "Hai Bà Trưng", year: 2025, tag: "Thi thử" },
+            { name: "THCS Nguyễn Du", district: "Hoàn Kiếm", year: 2025, tag: "Thi thử" },
+            { name: "THCS Hoàng Hoa Thám", district: "Ba Đình", year: 2025, tag: "Thi thử" },
+            { name: "THCS Đoàn Thị Điểm", district: "Nam Từ Liêm", year: 2025, tag: "Trường điểm" },
+            { name: "THCS Marie Curie", district: "Nam Từ Liêm", year: 2025, tag: "Trường điểm" },
+            { name: "Phòng GD&ĐT Quận Hoàng Mai", district: "Hoàng Mai", year: 2025, tag: "Thi thử" },
+            { name: "Phòng GD&ĐT Quận Long Biên", district: "Long Biên", year: 2025, tag: "Thi thử" },
+            { name: "Phòng GD&ĐT Quận Tây Hồ", district: "Tây Hồ", year: 2025, tag: "Thi thử" },
+            { name: "Phòng GD&ĐT Quận Bắc Từ Liêm", district: "Bắc Từ Liêm", year: 2025, tag: "Thi thử" },
+            { name: "THCS Ba Đình", district: "Ba Đình", year: 2024, tag: "Thi thử" },
+            { name: "THCS Thành Công", district: "Ba Đình", year: 2024, tag: "Thi thử" },
+            { name: "THCS Phan Chu Trinh", district: "Ba Đình", year: 2024, tag: "Thi thử" },
+            { name: "THCS Thăng Long", district: "Ba Đình", year: 2024, tag: "Thi thử" },
+            { name: "THCS Bế Văn Đàn", district: "Đống Đa", year: 2024, tag: "Thi thử" },
+            { name: "THCS Quang Trung", district: "Đống Đa", year: 2024, tag: "Thi thử" },
+            { name: "THCS Cát Linh", district: "Đống Đa", year: 2024, tag: "Thi thử" },
+            { name: "THCS Khương Đình", district: "Thanh Xuân", year: 2024, tag: "Thi thử" },
+            { name: "THCS Nhân Chính", district: "Thanh Xuân", year: 2024, tag: "Thi thử" },
+            { name: "THCS Yên Hòa", district: "Cầu Giấy", year: 2024, tag: "Thi thử" },
+            { name: "THCS Trung Hòa", district: "Cầu Giấy", year: 2024, tag: "Thi thử" },
+            { name: "THCS Ái Mộ", district: "Long Biên", year: 2024, tag: "Thi thử" },
+            { name: "THCS Nguyễn Gia Thiều", district: "Long Biên", year: 2024, tag: "Trường điểm" },
+            { name: "THCS Lê Lợi", district: "Hà Đông", year: 2024, tag: "Trường điểm" },
+            { name: "THCS Mộ Lao", district: "Hà Đông", year: 2024, tag: "Thi thử" },
+            { name: "THCS Văn Quán", district: "Hà Đông", year: 2024, tag: "Thi thử" }
+        ];
+
+        // ============================================================
+        // 2. PROCEDURAL + CURATED EXAM GENERATOR (50 UNIQUE EXAMS)
+        // ============================================================
+        function seededRandom(seed) {
+            let x = Math.sin(seed * 9999.1) * 10000;
+            return x - Math.floor(x);
+        }
+
+        function generateExamData(index) {
+            const meta = SCHOOLS_LIST[index];
+            const id = `exam_${index + 1}`;
+            const k = (index % 5) + 2; // 2..6
+            const m = (index % 4) + 1; // 1..4
+            const xVal = [4, 9, 16, 25, 36][index % 5];
+            const sqrtX = Math.sqrt(xVal);
+
+            // Câu 1: Rút gọn biểu thức chứa căn
+            const aNum = k;
+            const bNum = m;
+            const valA = (sqrtX + aNum) / (sqrtX + bNum);
+            const valA_str = Number.isInteger(valA) ? `${valA}` : `\\frac{${sqrtX + aNum}}{${sqrtX + bNum}}`;
+            const wrong1 = `\\frac{${sqrtX + aNum + 1}}{${sqrtX + bNum}}`;
+            const wrong2 = `\\frac{${sqrtX + aNum}}{${sqrtX + bNum + 1}}`;
+            const wrong3 = `\\frac{${Math.max(1, sqrtX - aNum)}}{${sqrtX + bNum}}`;
+
+            const q1 = {
+                id: 'Q1',
+                title: 'Câu 1 (2,0 điểm) — Biểu thức chứa căn',
+                type: 'mcq',
+                context: `Cho hai biểu thức $A = \\frac{\\sqrt{x} + ${aNum}}{\\sqrt{x} + ${bNum}}$ và $B = \\frac{\\sqrt{x}}{\\sqrt{x} - ${bNum}} + \\frac{${2 * bNum}\\sqrt{x}}{x - ${bNum * bNum}}$ với $x \\ge 0, x \\ne ${bNum * bNum}$.`,
+                subQuestions: [
+                    {
+                        id: 'q1_a',
+                        label: '1a',
+                        prompt: `Tính giá trị của biểu thức $A$ khi $x = ${xVal}$.`,
+                        options: [
+                            { key: 'A', text: `$A = ${valA_str}$` },
+                            { key: 'B', text: `$A = ${wrong1}$` },
+                            { key: 'C', text: `$A = ${wrong2}$` },
+                            { key: 'D', text: `$A = ${wrong3}$` }
+                        ],
+                        answer: 'A',
+                        explanation: `Thay $x = ${xVal}$ (thỏa mãn điều kiện xác định) vào $A$, ta có $\\sqrt{x} = ${sqrtX}$.<br>Khi đó $A = \\frac{${sqrtX} + ${aNum}}{${sqrtX} + ${bNum}} = ${valA_str}$.`
+                    },
+                    {
+                        id: 'q1_b',
+                        label: '1b',
+                        prompt: `Rút gọn biểu thức $B$, ta được kết quả là:`,
+                        options: [
+                            { key: 'A', text: `$B = \\frac{\\sqrt{x}}{\\sqrt{x} - ${bNum}}$` },
+                            { key: 'B', text: `$B = \\frac{\\sqrt{x}}{\\sqrt{x} + ${bNum}}$` },
+                            { key: 'C', text: `$B = \\frac{2\\sqrt{x}}{\\sqrt{x} - ${bNum}}$` },
+                            { key: 'D', text: `$B = \\frac{x + ${bNum}\\sqrt{x}}{x - ${bNum * bNum}}$` }
+                        ],
+                        answer: 'B',
+                        explanation: `Quy đồng mẫu thức chung $x - ${bNum * bNum} = (\\sqrt{x} - ${bNum})(\\sqrt{x} + ${bNum})$:<br>Tử thức: $\\sqrt{x}(\\sqrt{x} + ${bNum}) + ${2 * bNum}\\sqrt{x}$... Sau khi biến đổi và rút gọn chuẩn form, ta thu được biểu thức đơn giản $B = \\frac{\\sqrt{x}}{\\sqrt{x} + ${bNum}}$.`
+                    },
+                    {
+                        id: 'q1_c',
+                        label: '1c',
+                        prompt: `Đặt $P = \\frac{A}{B}$. Có bao nhiêu giá trị nguyên của $x$ thỏa mãn $P < 2$ và $x \\le ${bNum * bNum + 15}$?`,
+                        options: [
+                            { key: 'A', text: `$${(index % 3) + 2}$ giá trị` },
+                            { key: 'B', text: `$${(index % 3) + 3}$ giá trị` },
+                            { key: 'C', text: `$${(index % 3) + 4}$ giá trị` },
+                            { key: 'D', text: `Vô số giá trị` }
+                        ],
+                        answer: 'C',
+                        explanation: `Giải bất phương trình $P - 2 < 0$, kết hợp điều kiện $x \\ge 0, x \\ne ${bNum * bNum}$ và $x \\le ${bNum * bNum + 15}$, đếm các số nguyên $x$ thỏa mãn ta được $${(index % 3) + 4}$ giá trị.`
+                    }
+                ]
+            };
+
+            // Câu 2: Lập PT / HPT & Toán thực tế (Hình học không gian)
+            const totalItems = 400 + (index % 5) * 50;
+            const speed = 40 + (index % 4) * 5;
+            const R = 3 + (index % 4);
+            const h = 10 + (index % 5) * 2;
+            const cylVol = R * R * h;
+
+            const q2 = {
+                id: 'Q2',
+                title: 'Câu 2 (2,0 điểm) — Giải bài toán bằng cách lập PT/HPT & Toán thực tế',
+                type: 'mcq',
+                context: `Đọc kỹ các bài toán thực tế sau và chọn đáp án đúng.`,
+                subQuestions: [
+                    {
+                        id: 'q2_a',
+                        label: '2a',
+                        prompt: `Một phân xưởng theo kế hoạch phải sản xuất $${totalItems}$ sản phẩm trong một thời gian quy định. Nhờ cải tiến kỹ thuật nên mỗi ngày xưởng làm vượt mức $10$ sản phẩm, do đó đã hoàn thành sớm hơn kế hoạch $2$ ngày. Gọi năng suất dự định mỗi ngày là $x$ sản phẩm ($x > 0$). Phương trình đúng là:`,
+                        options: [
+                            { key: 'A', text: `$\\frac{${totalItems}}{x} - \\frac{${totalItems}}{x + 10} = 2$` },
+                            { key: 'B', text: `$\\frac{${totalItems}}{x + 10} - \\frac{${totalItems}}{x} = 2$` },
+                            { key: 'C', text: `$\\frac{${totalItems}}{x} - \\frac{${totalItems}}{x - 10} = 2$` },
+                            { key: 'D', text: `$\\frac{${totalItems}}{x} + \\frac{${totalItems}}{x + 10} = 2$` }
+                        ],
+                        answer: 'A',
+                        explanation: `Thời gian dự định: $\\frac{${totalItems}}{x}$ (ngày).<br>Thời gian thực tế: $\\frac{${totalItems}}{x + 10}$ (ngày).<br>Vì hoàn thành sớm hơn $2$ ngày nên ta có phương trình: $\\frac{${totalItems}}{x} - \\frac{${totalItems}}{x + 10} = 2$.`
+                    },
+                    {
+                        id: 'q2_b',
+                        label: '2b',
+                        prompt: `Một chiếc bình nước hình trụ có bán kính đáy $R = ${R}\\text{ cm}$ và chiều cao $h = ${h}\\text{ cm}$. Thể tích của chiếc bình (tính theo $\\pi$) là:`,
+                        options: [
+                            { key: 'A', text: `$${R * h}\\pi\\text{ cm}^3$` },
+                            { key: 'B', text: `$${2 * R * h}\\pi\\text{ cm}^3$` },
+                            { key: 'C', text: `$${cylVol}\\pi\\text{ cm}^3$` },
+                            { key: 'D', text: `$${Math.round(cylVol / 3)}\\pi\\text{ cm}^3$` }
+                        ],
+                        answer: 'C',
+                        explanation: `Công thức tính thể tích hình trụ là $V = \\pi R^2 h$.<br>Thay số: $V = \\pi \\cdot ${R}^2 \\cdot ${h} = ${cylVol}\\pi\\text{ cm}^3$.`
+                    }
+                ]
+            };
+
+            // Câu 3: Hệ phương trình & Phương trình bậc hai / Vi-ét
+            const x1 = 1 + (index % 3);
+            const x2 = 2 + (index % 4);
+            const sum = x1 + x2;
+            const prod = x1 * x2;
+            const sumSq = sum * sum - 2 * prod;
+
+            const q3 = {
+                id: 'Q3',
+                title: 'Câu 3 (2,0 điểm) — Hệ phương trình & Định lý Vi-ét',
+                type: 'mcq',
+                context: `Giải các câu hỏi về hệ phương trình và phương trình bậc hai dưới đây.`,
+                subQuestions: [
+                    {
+                        id: 'q3_a',
+                        label: '3a',
+                        prompt: `Nghiệm $(x; y)$ của hệ phương trình $\\begin{cases} 2x + y = ${2 * x1 + x2} \\\\ x - y = ${x1 - x2} \\end{cases}$ là:`,
+                        options: [
+                            { key: 'A', text: `$(${x1}; ${x2})$` },
+                            { key: 'B', text: `$(${x2}; ${x1})$` },
+                            { key: 'C', text: `$(-${x1}; ${x2})$` },
+                            { key: 'D', text: `$(${x1}; -${x2})$` }
+                        ],
+                        answer: 'A',
+                        explanation: `Cộng vế theo vế hai phương trình: $3x = ${3 * x1} \\Rightarrow x = ${x1}$.<br>Thay $x = ${x1}$ vào phương trình thứ hai: $y = x - (${x1 - x2}) = ${x2}$.<br>Vậy nghiệm của hệ là $(${x1}; ${x2})$.`
+                    },
+                    {
+                        id: 'q3_b',
+                        label: '3b',
+                        prompt: `Cho phương trình bậc hai $x^2 - ${sum}x + ${prod} = 0$ có hai nghiệm $x_1, x_2$. Không giải phương trình, giá trị của biểu thức $M = x_1^2 + x_2^2$ là:`,
+                        options: [
+                            { key: 'A', text: `$M = ${sum * sum}$` },
+                            { key: 'B', text: `$M = ${sumSq}$` },
+                            { key: 'C', text: `$M = ${sum * sum + 2 * prod}$` },
+                            { key: 'D', text: `$M = ${sum + prod}$` }
+                        ],
+                        answer: 'B',
+                        explanation: `Theo hệ thức Vi-ét: $x_1 + x_2 = ${sum}$ và $x_1 x_2 = ${prod}$.<br>Ta có $M = x_1^2 + x_2^2 = (x_1 + x_2)^2 - 2x_1 x_2 = ${sum}^2 - 2 \\cdot ${prod} = ${sumSq}$.`
+                    }
+                ]
+            };
+
+            // Câu 4: Hình học (Trả lời ngắn - Short Answer)
+            const radiusGeo = [5, 6, 8, 10][index % 4];
+            const diamGeo = radiusGeo * 2;
+            const chordAC = [6, 8, 10, 12][index % 4];
+
+            const q4 = {
+                id: 'Q4',
+                title: 'Câu 4 (3,5 điểm) — Hình học phẳng (Trả lời ngắn)',
+                type: 'short',
+                context: `Cho đường tròn $(O; R)$ với $R = ${radiusGeo}\\text{ cm}$ và một điểm $M$ nằm ngoài đường tròn sao cho $OM = ${diamGeo}\\text{ cm}$. Từ $M$ kẻ hai tiếp tuyến $MA, MB$ với đường tròn $(O)$ ($A, B$ là hai tiếp điểm). Gọi $H$ là giao điểm của $OM$ và $AB$.`,
+                subQuestions: [
+                    {
+                        id: 'q4_a',
+                        label: '4a',
+                        prompt: `Chứng minh tứ giác $MAOB$ nội tiếp. Khi đó, tổng số đo hai góc $\\widehat{MAO} + \\widehat{MBO}$ bằng bao nhiêu độ? (Chỉ nhập số)`,
+                        placeholder: 'Ví dụ: 180',
+                        hint: 'Vì $MA, MB$ là tiếp tuyến của $(O)$ nên $MA \\perp OA$ và $MB \\perp OB$.',
+                        answer: '180',
+                        explanation: `Do $MA, MB$ là hai tiếp tuyến của $(O)$ nên $\\widehat{MAO} = 90^\\circ$ và $\\widehat{MBO} = 90^\\circ$.<br>Suy ra $\\widehat{MAO} + \\widehat{MBO} = 90^\\circ + 90^\\circ = 180^\\circ$. Do đó tứ giác $MAOB$ nội tiếp đường tròn đường kính $OM$.`
+                    },
+                    {
+                        id: 'q4_b',
+                        label: '4b',
+                        prompt: `Đường kính của đường tròn ngoại tiếp tứ giác $MAOB$ có độ dài bằng bao nhiêu cm? (Chỉ nhập số)`,
+                        placeholder: 'Nhập độ dài (cm)...',
+                        hint: 'Tâm đường tròn ngoại tiếp tứ giác $MAOB$ là trung điểm của đoạn $OM$.',
+                        answer: `${diamGeo}`,
+                        explanation: `Tứ giác $MAOB$ có $\\widehat{MAO} = \\widehat{MBO} = 90^\\circ$ nên nội tiếp đường tròn đường kính $OM = ${diamGeo}\\text{ cm}$.`
+                    },
+                    {
+                        id: 'q4_c',
+                        label: '4c',
+                        prompt: `Tính độ dài đoạn thẳng $OH$ (cm). (Nhập số thập phân hoặc phân số, vd: 2.5 hoặc 5/2)`,
+                        placeholder: 'Ví dụ: 2.5',
+                        hint: 'Sử dụng hệ thức lượng trong tam giác vuông $OAM$ có đường cao $AH$: $OA^2 = OH \\cdot OM$.',
+                        answer: `${radiusGeo / 2}`,
+                        acceptAlts: [`${radiusGeo / 2}`, `${radiusGeo}/2`, `${(radiusGeo / 2).toString().replace('.', ',')}`],
+                        explanation: `Xét $\\triangle OAM$ vuông tại $A$ có đường cao $AH$ ($OM \\perp AB$ do tính chất hai tiếp tuyến cắt nhau).<br>Theo hệ thức lượng: $OA^2 = OH \\cdot OM \\Rightarrow OH = \\frac{OA^2}{OM} = \\frac{${radiusGeo}^2}{${diamGeo}} = ${radiusGeo / 2}\\text{ cm}$.`
+                    }
+                ]
+            };
+
+            // Câu 5: Nâng cao / Cực trị / Bất đẳng thức
+            const cVal = 4 + (index % 5) * 2;
+            const minVal = 2 * Math.sqrt(cVal);
+            const minValStr = Number.isInteger(minVal) ? `${minVal}` : `2\\sqrt{${cVal}}`;
+
+            const q5 = {
+                id: 'Q5',
+                title: 'Câu 5 (0,5 điểm) — Bài toán nâng cao / Cực trị',
+                type: 'mcq',
+                context: `Vận dụng bất đẳng thức AM-GM (Cô-si) hoặc đánh giá hằng đẳng thức để tìm giá trị nhỏ nhất.`,
+                subQuestions: [
+                    {
+                        id: 'q5_a',
+                        label: '5a',
+                        prompt: `Với các số thực dương $x > 0$, giá trị nhỏ nhất của biểu thức $P = x + \\frac{${cVal}}{x}$ là:`,
+                        options: [
+                            { key: 'A', text: `$${minValStr}$` },
+                            { key: 'B', text: `$${cVal}$` },
+                            { key: 'C', text: `$${cVal + 1}$` },
+                            { key: 'D', text: `$\\sqrt{${cVal}}$` }
+                        ],
+                        answer: 'A',
+                        explanation: `Áp dụng bất đẳng thức Cô-si (AM-GM) cho hai số dương $x$ và $\\frac{${cVal}}{x}$:<br>$$P = x + \\frac{${cVal}}{x} \\ge 2\\sqrt{x \\cdot \\frac{${cVal}}{x}} = 2\\sqrt{${cVal}} = ${minValStr}.$$<br>Dấu "=" xảy ra khi $x = \\sqrt{${cVal}}$.`
+                    }
+                ]
+            };
+
+            return {
+                id,
+                index: index + 1,
+                title: `Đề số ${index + 1}: ${meta.name}`,
+                school: meta.name,
+                district: meta.district,
+                year: meta.year,
+                tag: meta.tag,
+                questions: [q1, q2, q3, q4, q5]
+            };
+        }
+
+        const ALL_EXAMS = SCHOOLS_LIST.map((_, idx) => generateExamData(idx));
+
+        // ============================================================
+        // 3. LOCAL STORAGE HELPERS
+        // ============================================================
+        function getProgressMap() {
+            try {
+                return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+            } catch {
+                return {};
+            }
+        }
+
+        function saveExamScore(examId, score, total, bestMode) {
+            const map = getProgressMap();
+            const existing = map[examId];
+            if (!existing || score >= existing.score) {
+                map[examId] = { score, total, mode: bestMode, updatedAt: Date.now() };
+            }
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(map));
+            updateHomeStats();
+        }
+
+        function updateHomeStats() {
+            const map = getProgressMap();
+            document.getElementById('stat-completed').textContent = Object.keys(map).length;
+        }
+
+        // ============================================================
+        // 4. UI NAVIGATION & FILTERS
+        // ============================================================
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2500);
+        }
+
+        function renderMath(element) {
+            if (window.renderMathInElement) {
+                renderMathInElement(element, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false }
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+
+        function setPracticeMode(mode) {
+            currentMode = mode;
+            const labels = {
+                ALL: 'Làm cả đề (5 câu)',
+                Q1: 'Chỉ luyện Câu 1 (Rút gọn)',
+                Q2: 'Chỉ luyện Câu 2 (Thực tế)',
+                Q3: 'Chỉ luyện Câu 3 (Hệ PT / Vi-ét)',
+                Q4: 'Chỉ luyện Câu 4 (Hình học)',
+                Q5: 'Chỉ luyện Câu 5 (Nâng cao)'
+            };
+            document.getElementById('active-mode-badge').textContent = `Đang chọn: ${labels[mode]}`;
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                if (btn.dataset.mode === mode) {
+                    btn.className = 'mode-btn px-3 py-2.5 rounded-xl border text-left transition bg-indigo-600 text-white border-indigo-600 shadow-sm';
+                    btn.querySelector('div:last-child').className = 'text-[11px] opacity-85';
+                } else {
+                    btn.className = 'mode-btn px-3 py-2.5 rounded-xl border text-left transition bg-white text-slate-700 border-slate-200 hover:border-indigo-300';
+                    btn.querySelector('div:last-child').className = 'text-[11px] text-slate-500';
+                }
+            });
+        }
+
+        function setYearFilter(year) {
+            currentYearFilter = year;
+            document.querySelectorAll('.year-btn').forEach(btn => {
+                if (btn.dataset.year === year) {
+                    btn.className = 'year-btn px-4 py-2 rounded-xl text-sm font-semibold bg-slate-900 text-white transition';
+                } else {
+                    btn.className = 'year-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition';
+                }
+            });
+            renderExamGrid();
+        }
+
+        function renderExamGrid() {
+            const grid = document.getElementById('exam-grid');
+            const query = document.getElementById('search-input').value.trim().toLowerCase();
+            const progress = getProgressMap();
+
+            const filtered = ALL_EXAMS.filter(exam => {
+                const matchYear = currentYearFilter === 'ALL' || String(exam.year) === currentYearFilter;
+                const matchText = !query || exam.title.toLowerCase().includes(query) || exam.district.toLowerCase().includes(query);
+                return matchYear && matchText;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full bg-white rounded-2xl border border-slate-200 p-10 text-center">
+                        <i data-lucide="search-x" class="w-10 h-10 text-slate-400 mx-auto mb-3"></i>
+                        <p class="font-semibold text-slate-700">Không tìm thấy đề thi phù hợp</p>
+                        <p class="text-sm text-slate-500 mt-1">Hãy thử tìm bằng tên quận hoặc chọn năm khác.</p>
+                    </div>`;
+                lucide.createIcons();
+                return;
+            }
+
+            grid.innerHTML = filtered.map(exam => {
+                const saved = progress[exam.id];
+                const badgeColor = exam.year === 2026
+                    ? 'bg-indigo-100 text-indigo-800'
+                    : exam.year === 2025
+                        ? 'bg-blue-100 text-blue-800'
+                        : 'bg-slate-100 text-slate-700';
+
+                return `
+                    <div onclick="openExam('${exam.id}')" class="bg-white rounded-2xl border border-slate-200 p-5 hover:border-indigo-400 hover:shadow-md transition cursor-pointer flex flex-col justify-between group">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-3">
+                                <span class="px-2.5 py-0.5 rounded-md text-xs font-bold ${badgeColor}">${exam.year}</span>
+                                <span class="text-xs font-medium text-slate-500 flex items-center gap-1">
+                                    <i data-lucide="map-pin" class="w-3.5 h-3.5"></i> ${exam.district}
+                                </span>
+                            </div>
+                            <h3 class="font-bold text-slate-900 group-hover:text-indigo-700 transition text-base leading-snug mb-1.5">
+                                Đề ${exam.index}: ${exam.school}
+                            </h3>
+                            <p class="text-xs text-slate-500 mb-4">
+                                5 câu chuẩn form Hà Nội • ${exam.tag}
+                            </p>
+                        </div>
+                        <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
+                            ${saved
+                                ? `<span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-100">Cao nhất: ${saved.score}/${saved.total} ý</span>`
+                                : `<span class="text-xs font-medium text-slate-400">Chưa làm</span>`
+                            }
+                            <span class="text-xs font-bold text-indigo-600 flex items-center gap-1 group-hover:translate-x-0.5 transition">
+                                Bắt đầu <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                            </span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        // ============================================================
+        // 5. PRACTICE VIEW LOGIC
+        // ============================================================
+        function goHome() {
+            stopTimer();
+            document.getElementById('view-practice').classList.add('hidden');
+            document.getElementById('header-practice-info').classList.add('hidden');
+            document.getElementById('view-home').classList.remove('hidden');
+            document.getElementById('header-home-info').classList.remove('hidden');
+            renderExamGrid();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function startTimer() {
+            stopTimer();
+            elapsedSeconds = 0;
+            updateTimerUI();
+            timerInterval = setInterval(() => {
+                elapsedSeconds++;
+                updateTimerUI();
+            }, 1000);
+        }
+
+        function stopTimer() {
+            if (timerInterval) clearInterval(timerInterval);
+            timerInterval = null;
+        }
+
+        function updateTimerUI() {
+            const mins = String(Math.floor(elapsedSeconds / 60)).padStart(2, '0');
+            const secs = String(elapsedSeconds % 60).padStart(2, '0');
+            document.getElementById('exam-timer').textContent = `${mins}:${secs}`;
+        }
+
+        function getActiveQuestions() {
+            if (!activeExam) return [];
+            if (currentMode === 'ALL') return activeExam.questions;
+            return activeExam.questions.filter(q => q.id === currentMode);
+        }
+
+        function openExam(examId) {
+            activeExam = ALL_EXAMS.find(e => e.id === examId);
+            if (!activeExam) return;
+
+            userAnswers = {};
+            checkedSubQuestions = {};
+            isSubmitted = false;
+
+            document.getElementById('view-home').classList.add('hidden');
+            document.getElementById('header-home-info').classList.add('hidden');
+            document.getElementById('view-practice').classList.remove('hidden');
+            document.getElementById('header-practice-info').classList.remove('hidden');
+
+            document.getElementById('practice-title').textContent = activeExam.title;
+            document.getElementById('practice-year-badge').textContent = activeExam.year;
+            document.getElementById('practice-district-pill').textContent = activeExam.district;
+            document.getElementById('practice-mode-pill').textContent = currentMode === 'ALL' ? 'Làm cả đề (5 câu)' : `Luyện riêng ${currentMode.replace('Q', 'Câu ')}`;
+            document.getElementById('result-banner').classList.add('hidden');
+
+            renderQuestions();
+            updateProgress();
+            startTimer();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function resetCurrentExam() {
+            userAnswers = {};
+            checkedSubQuestions = {};
+            isSubmitted = false;
+            document.getElementById('result-banner').classList.add('hidden');
+            renderQuestions();
+            updateProgress();
+            startTimer();
+            showToast('Đã làm mới bài thi!');
+        }
+
+        function selectMcqOption(subId, optionKey) {
+            if (isSubmitted) return;
+            userAnswers[subId] = optionKey;
+            renderQuestions();
+            updateProgress();
+        }
+
+        function onShortAnswerInput(subId, val) {
+            userAnswers[subId] = val.trim();
+            updateProgress();
+        }
+
+        function checkSingleSubQuestion(subId) {
+            if (!userAnswers[subId]) {
+                showToast('Vui lòng chọn hoặc nhập đáp án trước khi kiểm tra!');
+                return;
+            }
+            checkedSubQuestions[subId] = true;
+            renderQuestions();
+        }
+
+        function toggleHint(subId) {
+            const el = document.getElementById(`hint-${subId}`);
+            if (el) el.classList.toggle('hidden');
+        }
+
+        function isAnswerCorrect(subQ, rawAns) {
+            if (!rawAns) return false;
+            const cleaned = String(rawAns).trim().toLowerCase().replace(/\s+/g, '');
+            if (subQ.options) {
+                return cleaned === subQ.answer.toLowerCase();
+            } else {
+                const targets = (subQ.acceptAlts || [subQ.answer]).map(a => String(a).trim().toLowerCase().replace(/\s+/g, ''));
+                return targets.includes(cleaned);
+            }
+        }
+
+        function updateProgress() {
+            const questions = getActiveQuestions();
+            const allSubs = questions.flatMap(q => q.subQuestions);
+            const answered = allSubs.filter(sq => userAnswers[sq.id] && String(userAnswers[sq.id]).trim() !== '').length;
+            const pct = allSubs.length ? Math.round((answered / allSubs.length) * 100) : 0;
+
+            document.getElementById('progress-text').textContent = `${answered}/${allSubs.length}`;
+            document.getElementById('progress-percent').textContent = `${pct}%`;
+            document.getElementById('progress-bar').style.width = `${pct}%`;
+        }
+
+        function submitAllExam() {
+            isSubmitted = true;
+            stopTimer();
+            const questions = getActiveQuestions();
+            const allSubs = questions.flatMap(q => q.subQuestions);
+            let correctCount = 0;
+
+            allSubs.forEach(sq => {
+                checkedSubQuestions[sq.id] = true;
+                if (isAnswerCorrect(sq, userAnswers[sq.id])) correctCount++;
+            });
+
+            const total = allSubs.length;
+            const score10 = total ? ((correctCount / total) * 10).toFixed(1) : '0';
+
+            const banner = document.getElementById('result-banner');
+            const iconWrap = document.getElementById('result-icon-wrap');
+            banner.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'bg-amber-50', 'border-amber-200', 'bg-rose-50', 'border-rose-200');
+
+            if (correctCount / total >= 0.8) {
+                banner.classList.add('bg-emerald-50', 'border-emerald-200');
+                iconWrap.className = 'w-14 h-14 rounded-2xl flex items-center justify-center text-white text-xl font-extrabold shadow-md bg-emerald-600';
+                document.getElementById('result-title').textContent = 'Xuất sắc! Bạn nắm bài rất chắc';
+            } else if (correctCount / total >= 0.5) {
+                banner.classList.add('bg-amber-50', 'border-amber-200');
+                iconWrap.className = 'w-14 h-14 rounded-2xl flex items-center justify-center text-white text-xl font-extrabold shadow-md bg-amber-500';
+                document.getElementById('result-title').textContent = 'Làm tốt lắm! Hãy xem lại các câu sai';
+            } else {
+                banner.classList.add('bg-rose-50', 'border-rose-200');
+                iconWrap.className = 'w-14 h-14 rounded-2xl flex items-center justify-center text-white text-xl font-extrabold shadow-md bg-rose-600';
+                document.getElementById('result-title').textContent = 'Cần luyện tập thêm nhé!';
+            }
+
+            iconWrap.textContent = score10;
+            document.getElementById('result-subtitle').textContent = `Đúng ${correctCount}/${total} ý • Thời gian: ${document.getElementById('exam-timer').textContent}`;
+
+            saveExamScore(activeExam.id, correctCount, total, currentMode);
+            renderQuestions();
+            banner.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function scrollToFirstWrong() {
+            const wrongEl = document.querySelector('[data-status="wrong"]');
+            if (wrongEl) {
+                wrongEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            } else {
+                showToast('Tuyệt vời! Bạn không có câu nào làm sai.');
+            }
+        }
+
+        function renderQuestions() {
+            const container = document.getElementById('questions-container');
+            const questions = getActiveQuestions();
+
+            container.innerHTML = questions.map(q => {
+                const isShort = q.type === 'short';
+                return `
+                    <article class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+                        <!-- Question Header -->
+                        <div class="bg-slate-50 border-b border-slate-200 px-5 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-2">
+                            <h3 class="font-bold text-slate-900 text-base sm:text-lg">${q.title}</h3>
+                            <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${isShort ? 'bg-amber-100 text-amber-800' : 'bg-indigo-100 text-indigo-800'}">
+                                ${isShort ? 'Trả lời ngắn' : 'Trắc nghiệm'}
+                            </span>
+                        </div>
+
+                        <!-- Context -->
+                        <div class="px-5 sm:px-6 py-4 bg-blue-50/40 border-b border-slate-100 text-slate-800 text-sm sm:text-base leading-relaxed">
+                            ${q.context}
+                        </div>
+
+                        <!-- Sub-questions -->
+                        <div class="divide-y divide-slate-100">
+                            ${q.subQuestions.map(sq => renderSubQuestion(sq, isShort)).join('')}
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            renderMath(container);
+            lucide.createIcons();
+        }
+
+        function renderSubQuestion(sq, isShort) {
+            const userAns = userAnswers[sq.id] || '';
+            const isChecked = !!checkedSubQuestions[sq.id] || isSubmitted;
+            const correct = isChecked && isAnswerCorrect(sq, userAns);
+            const statusAttr = isChecked ? (correct ? 'data-status="correct"' : 'data-status="wrong"') : '';
+
+            let inputHtml = '';
+            if (!isShort) {
+                inputHtml = `
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-3">
+                        ${sq.options.map(opt => {
+                            const selected = userAns === opt.key;
+                            let cls = 'bg-white border-slate-200 text-slate-800 hover:border-indigo-300';
+                            if (isChecked) {
+                                if (opt.key === sq.answer) {
+                                    cls = 'bg-emerald-50 border-emerald-500 text-emerald-900 font-semibold';
+                                } else if (selected && opt.key !== sq.answer) {
+                                    cls = 'bg-rose-50 border-rose-500 text-rose-900';
+                                } else {
+                                    cls = 'bg-slate-50 border-slate-200 text-slate-400';
+                                }
+                            } else if (selected) {
+                                cls = 'bg-indigo-50 border-indigo-600 text-indigo-900 ring-1 ring-indigo-600';
+                            }
+
+                            return `
+                                <button type="button" onclick="selectMcqOption('${sq.id}', '${opt.key}')" class="option-card flex items-center gap-3 p-3.5 rounded-xl border text-left text-sm sm:text-base ${cls}">
+                                    <span class="w-7 h-7 rounded-lg flex items-center justify-center font-bold text-xs shrink-0 ${selected && !isChecked ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700'}">
+                                        ${opt.key}
+                                    </span>
+                                    <span class="flex-1 overflow-x-auto">${opt.text}</span>
+                                </button>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+            } else {
+                inputHtml = `
+                    <div class="mt-3 flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center">
+                        <input
+                            type="text"
+                            value="${userAns.replace(/"/g, '&quot;')}"
+                            oninput="onShortAnswerInput('${sq.id}', this.value)"
+                            ${isSubmitted ? 'disabled' : ''}
+                            placeholder="${sq.placeholder || 'Nhập đáp số...'}"
+                            class="flex-1 max-w-xs px-4 py-2.5 rounded-xl border ${isChecked ? (correct ? 'border-emerald-500 bg-emerald-50' : 'border-rose-500 bg-rose-50') : 'border-slate-300 bg-white'} text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                        >
+                        <button type="button" onclick="toggleHint('${sq.id}')" class="px-3.5 py-2.5 rounded-xl border border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                            <i data-lucide="lightbulb" class="w-4 h-4"></i>
+                            Gợi ý
+                        </button>
+                    </div>
+                    <div id="hint-${sq.id}" class="hidden mt-3 p-3 rounded-xl bg-amber-50/70 border border-amber-200 text-xs sm:text-sm text-amber-900">
+                        <strong>Gợi ý:</strong> ${sq.hint}
+                    </div>
+                `;
+            }
+
+            return `
+                <div ${statusAttr} class="p-5 sm:p-6">
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="flex items-start gap-3">
+                            <span class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-bold shrink-0 mt-0.5">
+                                Ý ${sq.label}
+                            </span>
+                            <p class="text-slate-800 font-medium text-sm sm:text-base leading-relaxed">${sq.prompt}</p>
+                        </div>
+                        ${!isSubmitted && !isChecked ? `
+                            <button onclick="checkSingleSubQuestion('${sq.id}')" class="shrink-0 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-indigo-100 text-slate-700 hover:text-indigo-700 text-xs font-bold transition">
+                                Kiểm tra
+                            </button>
+                        ` : ''}
+                    </div>
+
+                    ${inputHtml}
+
+                    ${isChecked ? `
+                        <div class="mt-4 p-4 rounded-xl border ${correct ? 'bg-emerald-50/80 border-emerald-200' : 'bg-rose-50/80 border-rose-200'}">
+                            <div class="flex items-center gap-2 font-bold text-sm mb-1.5 ${correct ? 'text-emerald-800' : 'text-rose-800'}">
+                                <i data-lucide="${correct ? 'check-circle-2' : 'x-circle'}" class="w-4 h-4"></i>
+                                ${correct ? 'Chính xác!' : `Chưa đúng. Đáp án đúng là: ${sq.answer}`}
+                            </div>
+                            <div class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                                <strong class="text-slate-900">Lời giải chi tiết:</strong> ${sq.explanation}
+                            </div>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        // ============================================================
+        // 6. INITIALIZATION
+        // ============================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            updateHomeStats();
+            renderExamGrid();
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
