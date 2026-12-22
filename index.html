@@ -216,6 +216,10 @@
                             <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
                             Làm lại
                         </button>
+                        <button id="toggle-all-solutions-btn" onclick="toggleAllSolutions()" class="hidden px-3.5 py-2 rounded-xl border border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-sm font-semibold flex items-center gap-1.5 transition">
+                            <i data-lucide="eye-off" class="w-4 h-4"></i>
+                            <span>Ẩn lời giải</span>
+                        </button>
                         <button onclick="submitAllExam()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold flex items-center gap-1.5 shadow-sm shadow-indigo-200 transition">
                             <i data-lucide="send" class="w-4 h-4"></i>
                             Nộp bài &amp; Chấm điểm
@@ -287,7 +291,9 @@
         let activeExam = null;
         let userAnswers = {}; // { "q1_a": "A", "q4_a": "90" }
         let checkedSubQuestions = {}; // { "q1_a": true }
+        let expandedSolutions = {}; // { "q1_a": true }
         let isSubmitted = false;
+        let showAllSolutions = true;
         let timerInterval = null;
         let elapsedSeconds = 0;
 
@@ -346,34 +352,59 @@
 
         // ============================================================
         // 2. PROCEDURAL + CURATED EXAM GENERATOR (50 UNIQUE EXAMS)
+        //    Đảm bảo số liệu & lời giải từng bước KHỚP 100%
         // ============================================================
         function seededRandom(seed) {
             let x = Math.sin(seed * 9999.1) * 10000;
             return x - Math.floor(x);
         }
 
+        function gcd(a, b) {
+            a = Math.abs(a); b = Math.abs(b);
+            while (b) { [a, b] = [b, a % b]; }
+            return a || 1;
+        }
+
+        function fmtFrac(num, den) {
+            if (den === 0) return '0';
+            if (den < 0) { num = -num; den = -den; }
+            const g = gcd(num, den);
+            num /= g; den /= g;
+            return den === 1 ? `${num}` : `\\frac{${num}}{${den}}`;
+        }
+
         function generateExamData(index) {
             const meta = SCHOOLS_LIST[index];
             const id = `exam_${index + 1}`;
-            const k = (index % 5) + 2; // 2..6
-            const m = (index % 4) + 1; // 1..4
-            const xVal = [4, 9, 16, 25, 36][index % 5];
-            const sqrtX = Math.sqrt(xVal);
 
-            // Câu 1: Rút gọn biểu thức chứa căn
-            const aNum = k;
-            const bNum = m;
-            const valA = (sqrtX + aNum) / (sqrtX + bNum);
-            const valA_str = Number.isInteger(valA) ? `${valA}` : `\\frac{${sqrtX + aNum}}{${sqrtX + bNum}}`;
-            const wrong1 = `\\frac{${sqrtX + aNum + 1}}{${sqrtX + bNum}}`;
-            const wrong2 = `\\frac{${sqrtX + aNum}}{${sqrtX + bNum + 1}}`;
-            const wrong3 = `\\frac{${Math.max(1, sqrtX - aNum)}}{${sqrtX + bNum}}`;
+            // --- CÂU 1: Rút gọn biểu thức chứa căn (chuẩn form Hà Nội) ---
+            const bNum = (index % 4) + 1; // 1..4
+            const aNum = bNum + (index % 3) + 1; // luôn > bNum
+            const xCandidates = [4, 9, 16, 25, 36].filter(v => v !== bNum * bNum);
+            const xVal = xCandidates[index % xCandidates.length];
+            const sqrtX = Math.sqrt(xVal);
+            const valA_str = fmtFrac(sqrtX + aNum, sqrtX + bNum);
+            const wrong1 = fmtFrac(sqrtX + aNum + 1, sqrtX + bNum);
+            const wrong2 = fmtFrac(sqrtX + aNum, sqrtX + bNum + 1);
+            const wrong3 = fmtFrac(Math.max(1, sqrtX - aNum), sqrtX + bNum);
+
+            // B = sqrt(x)/(sqrt(x) - b) + b*sqrt(x)/(x - b^2) = (x + 2b*sqrt(x)) / (x - b^2)
+            // Chọn B = (sqrt(x))/(sqrt(x) + b) + b*sqrt(x)/(x - b^2) để rút gọn đẹp:
+            // Thực tế dùng mẫu chuẩn: B = sqrt(x)/(sqrt(x) - b) - 2b*sqrt(x)/(x - b^2) = sqrt(x)/(sqrt(x) + b)
+            // Kiểm tra: sqrt(x)(sqrt(x)+b) - 2b*sqrt(x) = x - b*sqrt(x) = sqrt(x)(sqrt(x)-b). Rút gọn còn sqrt(x)/(sqrt(x)+b)!
+            const pBound = 2; // Giải P = A/B < 2 với P = (sqrt(x)+a)/sqrt(x) = 1 + a/sqrt(x) < 2 <=> a/sqrt(x) < 1 <=> sqrt(x) > a <=> x > a^2
+            const xMax = aNum * aNum + 5;
+            const validInts = [];
+            for (let x = aNum * aNum + 1; x <= xMax; x++) {
+                if (x !== bNum * bNum) validInts.push(x);
+            }
+            const countValid = validInts.length;
 
             const q1 = {
                 id: 'Q1',
                 title: 'Câu 1 (2,0 điểm) — Biểu thức chứa căn',
                 type: 'mcq',
-                context: `Cho hai biểu thức $A = \\frac{\\sqrt{x} + ${aNum}}{\\sqrt{x} + ${bNum}}$ và $B = \\frac{\\sqrt{x}}{\\sqrt{x} - ${bNum}} + \\frac{${2 * bNum}\\sqrt{x}}{x - ${bNum * bNum}}$ với $x \\ge 0, x \\ne ${bNum * bNum}$.`,
+                context: `Cho hai biểu thức $A = \\frac{\\sqrt{x} + ${aNum}}{\\sqrt{x} + ${bNum}}$ và $B = \\frac{\\sqrt{x}}{\\sqrt{x} - ${bNum}} - \\frac{${2 * bNum}\\sqrt{x}}{x - ${bNum * bNum}}$ với $x \\ge 0, x \\ne ${bNum * bNum}$.`,
                 subQuestions: [
                     {
                         id: 'q1_a',
@@ -386,7 +417,13 @@
                             { key: 'D', text: `$A = ${wrong3}$` }
                         ],
                         answer: 'A',
-                        explanation: `Thay $x = ${xVal}$ (thỏa mãn điều kiện xác định) vào $A$, ta có $\\sqrt{x} = ${sqrtX}$.<br>Khi đó $A = \\frac{${sqrtX} + ${aNum}}{${sqrtX} + ${bNum}} = ${valA_str}$.`
+                        steps: [
+                            { title: 'Bước 1: Đối chiếu điều kiện xác định (ĐKXĐ)', content: `Với $x = ${xVal}$, ta thấy $x \\ge 0$ và $x \\ne ${bNum * bNum}$ nên $x = ${xVal}$ thỏa mãn ĐKXĐ.` },
+                            { title: 'Bước 2: Tính giá trị căn bậc hai', content: `Ta có $\\sqrt{x} = \\sqrt{${xVal}} = ${sqrtX}$.` },
+                            { title: 'Bước 3: Thay vào biểu thức và rút gọn', content: `$$A = \\frac{${sqrtX} + ${aNum}}{${sqrtX} + ${bNum}} = \\frac{${sqrtX + aNum}}{${sqrtX + bNum}} = ${valA_str}.$$` },
+                            { title: 'Kết luận', content: `Vậy khi $x = ${xVal}$ thì $A = ${valA_str}$. Chọn đáp án **A**.` }
+                        ],
+                        pitfall: `Luôn ghi câu "thỏa mãn điều kiện xác định" trước khi thay số $x$ vào biểu thức để không bị trừ 0,25 điểm trong bài thi tự luận.`
                     },
                     {
                         id: 'q1_b',
@@ -396,33 +433,47 @@
                             { key: 'A', text: `$B = \\frac{\\sqrt{x}}{\\sqrt{x} - ${bNum}}$` },
                             { key: 'B', text: `$B = \\frac{\\sqrt{x}}{\\sqrt{x} + ${bNum}}$` },
                             { key: 'C', text: `$B = \\frac{2\\sqrt{x}}{\\sqrt{x} - ${bNum}}$` },
-                            { key: 'D', text: `$B = \\frac{x + ${bNum}\\sqrt{x}}{x - ${bNum * bNum}}$` }
+                            { key: 'D', text: `$B = \\frac{\\sqrt{x} + ${bNum}}{\\sqrt{x} - ${bNum}}$` }
                         ],
                         answer: 'B',
-                        explanation: `Quy đồng mẫu thức chung $x - ${bNum * bNum} = (\\sqrt{x} - ${bNum})(\\sqrt{x} + ${bNum})$:<br>Tử thức: $\\sqrt{x}(\\sqrt{x} + ${bNum}) + ${2 * bNum}\\sqrt{x}$... Sau khi biến đổi và rút gọn chuẩn form, ta thu được biểu thức đơn giản $B = \\frac{\\sqrt{x}}{\\sqrt{x} + ${bNum}}$.`
+                        steps: [
+                            { title: 'Bước 1: Phân tích mẫu thức chung', content: `Với $x \\ge 0, x \\ne ${bNum * bNum}$, ta có $x - ${bNum * bNum} = (\\sqrt{x} - ${bNum})(\\sqrt{x} + ${bNum})$.` },
+                            { title: 'Bước 2: Quy đồng và thu gọn tử thức', content: `$$B = \\frac{\\sqrt{x}(\\sqrt{x} + ${bNum}) - ${2 * bNum}\\sqrt{x}}{(\\sqrt{x} - ${bNum})(\\sqrt{x} + ${bNum})} = \\frac{x + ${bNum}\\sqrt{x} - ${2 * bNum}\\sqrt{x}}{(\\sqrt{x} - ${bNum})(\\sqrt{x} + ${bNum})} = \\frac{x - ${bNum}\\sqrt{x}}{(\\sqrt{x} - ${bNum})(\\sqrt{x} + ${bNum})}.$$` },
+                            { title: 'Bước 3: Đặt nhân tử chung và rút gọn', content: `$$B = \\frac{\\sqrt{x}(\\sqrt{x} - ${bNum})}{(\\sqrt{x} - ${bNum})(\\sqrt{x} + ${bNum})} = \\frac{\\sqrt{x}}{\\sqrt{x} + ${bNum}}.$$` },
+                            { title: 'Kết luận', content: `Vậy $B = \\frac{\\sqrt{x}}{\\sqrt{x} + ${bNum}}$. Chọn đáp án **B**.` }
+                        ],
+                        pitfall: `Cẩn thận đổi dấu khi trừ hai phân thức. Sau khi rút gọn nên thử lại với $x = ${xVal}$ để kiểm tra kết quả ban đầu và kết quả rút gọn có bằng nhau không.`
                     },
                     {
                         id: 'q1_c',
                         label: '1c',
-                        prompt: `Đặt $P = \\frac{A}{B}$. Có bao nhiêu giá trị nguyên của $x$ thỏa mãn $P < 2$ và $x \\le ${bNum * bNum + 15}$?`,
+                        prompt: `Đặt $P = \\frac{A}{B}$. Có bao nhiêu giá trị nguyên của $x$ thỏa mãn $P < 2$ và $x \\le ${xMax}$?`,
                         options: [
-                            { key: 'A', text: `$${(index % 3) + 2}$ giá trị` },
-                            { key: 'B', text: `$${(index % 3) + 3}$ giá trị` },
-                            { key: 'C', text: `$${(index % 3) + 4}$ giá trị` },
-                            { key: 'D', text: `Vô số giá trị` }
+                            { key: 'A', text: `$${countValid - 2}$ giá trị` },
+                            { key: 'B', text: `$${countValid - 1}$ giá trị` },
+                            { key: 'C', text: `$${countValid}$ giá trị` },
+                            { key: 'D', text: `$${countValid + 1}$ giá trị` }
                         ],
                         answer: 'C',
-                        explanation: `Giải bất phương trình $P - 2 < 0$, kết hợp điều kiện $x \\ge 0, x \\ne ${bNum * bNum}$ và $x \\le ${bNum * bNum + 15}$, đếm các số nguyên $x$ thỏa mãn ta được $${(index % 3) + 4}$ giá trị.`
+                        steps: [
+                            { title: 'Bước 1: ĐKXĐ của $P$ và rút gọn $P$', content: `Để $P = \\frac{A}{B}$ xác định thì $x > 0$ và $x \\ne ${bNum * bNum}$. Khi đó:$$P = \\frac{\\sqrt{x} + ${aNum}}{\\sqrt{x} + ${bNum}} : \\frac{\\sqrt{x}}{\\sqrt{x} + ${bNum}} = \\frac{\\sqrt{x} + ${aNum}}{\\sqrt{x}}.$$` },
+                            { title: 'Bước 2: Giải bất phương trình $P < 2$', content: `$$\\frac{\\sqrt{x} + ${aNum}}{\\sqrt{x}} < 2 \\iff \\frac{\\sqrt{x} + ${aNum} - 2\\sqrt{x}}{\\sqrt{x}} < 0 \\iff \\frac{${aNum} - \\sqrt{x}}{\\sqrt{x}} < 0.$$` },
+                            { title: 'Bước 3: Kết luận bất phương trình', content: `Vì $\\sqrt{x} > 0$ nên ${aNum} - \\sqrt{x} < 0 \\iff \\sqrt{x} > ${aNum} \\iff x > ${aNum * aNum}.` },
+                            { title: 'Kết luận', content: `Kết hợp $x \\in \\mathbb{Z}$ và $x \\le ${xMax}$, ta có $x \\in \\{${validInts.join(', ')}\\}$. Có tất cả **${countValid}** giá trị nguyên. Chọn đáp án **C**.` }
+                        ],
+                        pitfall: `Khi giải bất phương trình chứa ẩn ở mẫu, **không** nhân chéo bỏ mẫu nếu chưa biết dấu của mẫu; ở đây $\\sqrt{x} > 0$ nên phải chỉ rõ điều kiện $x > 0$.`
                     }
                 ]
             };
 
-            // Câu 2: Lập PT / HPT & Toán thực tế (Hình học không gian)
+            // --- CÂU 2: Giải bài toán bằng cách lập PT/HPT & Toán thực tế ---
             const totalItems = 400 + (index % 5) * 50;
-            const speed = 40 + (index % 4) * 5;
+            const speedBase = 40 + (index % 4) * 5;
+            const diffDays = 2;
             const R = 3 + (index % 4);
             const h = 10 + (index % 5) * 2;
             const cylVol = R * R * h;
+            const lateralArea = 2 * R * h;
 
             const q2 = {
                 id: 'Q2',
@@ -433,15 +484,21 @@
                     {
                         id: 'q2_a',
                         label: '2a',
-                        prompt: `Một phân xưởng theo kế hoạch phải sản xuất $${totalItems}$ sản phẩm trong một thời gian quy định. Nhờ cải tiến kỹ thuật nên mỗi ngày xưởng làm vượt mức $10$ sản phẩm, do đó đã hoàn thành sớm hơn kế hoạch $2$ ngày. Gọi năng suất dự định mỗi ngày là $x$ sản phẩm ($x > 0$). Phương trình đúng là:`,
+                        prompt: `Một phân xưởng theo kế hoạch phải sản xuất $${totalItems}$ sản phẩm trong một thời gian quy định. Nhờ cải tiến kỹ thuật nên mỗi ngày xưởng làm vượt mức $10$ sản phẩm, do đó đã hoàn thành sớm hơn kế hoạch $${diffDays}$ ngày. Gọi năng suất dự định mỗi ngày là $x$ sản phẩm ($x > 0$). Phương trình đúng là:`,
                         options: [
-                            { key: 'A', text: `$\\frac{${totalItems}}{x} - \\frac{${totalItems}}{x + 10} = 2$` },
-                            { key: 'B', text: `$\\frac{${totalItems}}{x + 10} - \\frac{${totalItems}}{x} = 2$` },
-                            { key: 'C', text: `$\\frac{${totalItems}}{x} - \\frac{${totalItems}}{x - 10} = 2$` },
-                            { key: 'D', text: `$\\frac{${totalItems}}{x} + \\frac{${totalItems}}{x + 10} = 2$` }
+                            { key: 'A', text: `$\\frac{${totalItems}}{x} - \\frac{${totalItems}}{x + 10} = ${diffDays}$` },
+                            { key: 'B', text: `$\\frac{${totalItems}}{x + 10} - \\frac{${totalItems}}{x} = ${diffDays}$` },
+                            { key: 'C', text: `$\\frac{${totalItems}}{x} - \\frac{${totalItems}}{x - 10} = ${diffDays}$` },
+                            { key: 'D', text: `$\\frac{${totalItems}}{x} + \\frac{${totalItems}}{x + 10} = ${diffDays}$` }
                         ],
                         answer: 'A',
-                        explanation: `Thời gian dự định: $\\frac{${totalItems}}{x}$ (ngày).<br>Thời gian thực tế: $\\frac{${totalItems}}{x + 10}$ (ngày).<br>Vì hoàn thành sớm hơn $2$ ngày nên ta có phương trình: $\\frac{${totalItems}}{x} - \\frac{${totalItems}}{x + 10} = 2$.`
+                        steps: [
+                            { title: 'Bước 1: Gọi ẩn và đặt điều kiện', content: `Gọi năng suất dự định mỗi ngày là $x$ (sản phẩm/ngày, $x > 0, x \\in \\mathbb{N}^*$).` },
+                            { title: 'Bước 2: Biểu diễn các đại lượng theo ẩn', content: `Thời gian dự định: $\\frac{${totalItems}}{x}$ (ngày).<br>Năng suất thực tế: $x + 10$ (sản phẩm/ngày) $\\Rightarrow$ Thời gian thực tế: $\\frac{${totalItems}}{x + 10}$ (ngày).` },
+                            { title: 'Bước 3: Lập phương trình', content: `Vì phân xưởng hoàn thành sớm hơn kế hoạch $${diffDays}$ ngày (tức thời gian thực tế ít hơn thời gian dự định $${diffDays}$ ngày) nên ta có phương trình:$$\\frac{${totalItems}}{x} - \\frac{${totalItems}}{x + 10} = ${diffDays}.$$` },
+                            { title: 'Kết luận', content: `Chọn đáp án **A**.` }
+                        ],
+                        pitfall: `Lỗi sai phổ biến nhất là viết ngược thứ tự $\\frac{${totalItems}}{x+10} - \\frac{${totalItems}}{x} = ${diffDays}$. Hãy nhớ: làm nhanh hơn $\\Rightarrow$ mẫu lớn hơn $\\Rightarrow$ thời gian thực tế **nhỏ hơn**.`
                     },
                     {
                         id: 'q2_b',
@@ -449,22 +506,47 @@
                         prompt: `Một chiếc bình nước hình trụ có bán kính đáy $R = ${R}\\text{ cm}$ và chiều cao $h = ${h}\\text{ cm}$. Thể tích của chiếc bình (tính theo $\\pi$) là:`,
                         options: [
                             { key: 'A', text: `$${R * h}\\pi\\text{ cm}^3$` },
-                            { key: 'B', text: `$${2 * R * h}\\pi\\text{ cm}^3$` },
+                            { key: 'B', text: `$${lateralArea}\\pi\\text{ cm}^3$` },
                             { key: 'C', text: `$${cylVol}\\pi\\text{ cm}^3$` },
                             { key: 'D', text: `$${Math.round(cylVol / 3)}\\pi\\text{ cm}^3$` }
                         ],
                         answer: 'C',
-                        explanation: `Công thức tính thể tích hình trụ là $V = \\pi R^2 h$.<br>Thay số: $V = \\pi \\cdot ${R}^2 \\cdot ${h} = ${cylVol}\\pi\\text{ cm}^3$.`
+                        steps: [
+                            { title: 'Bước 1: Nêu công thức thể tích hình trụ', content: `Thể tích hình trụ bán kính đáy $R$ và chiều cao $h$ là: $V = S_{\\text{đáy}} \\cdot h = \\pi R^2 h$.` },
+                            { title: 'Bước 2: Thay số và tính toán', content: `$$V = \\pi \\cdot ${R}^2 \\cdot ${h} = \\pi \\cdot ${R * R} \\cdot ${h} = ${cylVol}\\pi\\text{ (cm}^3\\text{)}.$$` },
+                            { title: 'Kết luận', content: `Vậy thể tích bình nước là $${cylVol}\\pi\\text{ cm}^3$. Chọn đáp án **C**.` }
+                        ],
+                        pitfall: `Tránh nhầm giữa thể tích hình trụ ($\\pi R^2 h$) với thể tích hình nón ($\\frac{1}{3}\\pi R^2 h$) hoặc diện tích xung quanh ($2\\pi Rh$).`
+                    },
+                    {
+                        id: 'q2_c',
+                        label: '2c',
+                        prompt: `Diện tích xung quanh $S_{xq}$ của chiếc bình nước hình trụ nói trên (tính theo $\\pi$) là:`,
+                        options: [
+                            { key: 'A', text: `$${lateralArea}\\pi\\text{ cm}^2$` },
+                            { key: 'B', text: `$${cylVol}\\pi\\text{ cm}^2$` },
+                            { key: 'C', text: `$${R * h}\\pi\\text{ cm}^2$` },
+                            { key: 'D', text: `$${2 * R * R}\\pi\\text{ cm}^2$` }
+                        ],
+                        answer: 'A',
+                        steps: [
+                            { title: 'Bước 1: Nêu công thức diện tích xung quanh hình trụ', content: `$$S_{xq} = 2\\pi R h.$$` },
+                            { title: 'Bước 2: Thay số và tính toán', content: `$$S_{xq} = 2 \\cdot \\pi \\cdot ${R} \\cdot ${h} = ${lateralArea}\\pi\\text{ (cm}^2\\text{)}.$$` },
+                            { title: 'Kết luận', content: `Chọn đáp án **A**.` }
+                        ],
+                        pitfall: `Đề bài hỏi **diện tích xung quanh** nên đơn vị là $\\text{cm}^2$, không cộng thêm diện tích hai đáy $2\\pi R^2$ (đó là diện tích toàn phần).`
                     }
                 ]
             };
 
-            // Câu 3: Hệ phương trình & Phương trình bậc hai / Vi-ét
+            // --- CÂU 3: Hệ phương trình, phương trình bậc hai & Vi-ét ---
             const x1 = 1 + (index % 3);
             const x2 = 2 + (index % 4);
             const sum = x1 + x2;
             const prod = x1 * x2;
+            const delta = sum * sum - 4 * prod;
             const sumSq = sum * sum - 2 * prod;
+            const invSumStr = fmtFrac(sum, prod);
 
             const q3 = {
                 id: 'Q3',
@@ -483,7 +565,12 @@
                             { key: 'D', text: `$(${x1}; -${x2})$` }
                         ],
                         answer: 'A',
-                        explanation: `Cộng vế theo vế hai phương trình: $3x = ${3 * x1} \\Rightarrow x = ${x1}$.<br>Thay $x = ${x1}$ vào phương trình thứ hai: $y = x - (${x1 - x2}) = ${x2}$.<br>Vậy nghiệm của hệ là $(${x1}; ${x2})$.`
+                        steps: [
+                            { title: 'Bước 1: Khử ẩn $y$ bằng phương pháp cộng đại số', content: `Cộng vế theo vế hai phương trình của hệ, ta được:$$(2x + y) + (x - y) = ${2 * x1 + x2} + (${x1 - x2}) \\iff 3x = ${3 * x1} \\iff x = ${x1}.$$` },
+                            { title: 'Bước 2: Tìm ẩn $y$', content: `Thay $x = ${x1}$ vào phương trình $x - y = ${x1 - x2}$:$$${x1} - y = ${x1 - x2} \\iff y = ${x1} - (${x1 - x2}) = ${x2}.$$` },
+                            { title: 'Kết luận', content: `Vậy hệ phương trình có nghiệm duy nhất $(x; y) = (${x1}; ${x2})$. Chọn đáp án **A**.` }
+                        ],
+                        pitfall: `Khi viết cặp nghiệm $(x; y)$ nhớ viết đúng thứ tự $x$ trước, $y$ sau và thay ngược lại vào cả hai phương trình để kiểm tra.`
                     },
                     {
                         id: 'q3_b',
@@ -496,15 +583,40 @@
                             { key: 'D', text: `$M = ${sum + prod}$` }
                         ],
                         answer: 'B',
-                        explanation: `Theo hệ thức Vi-ét: $x_1 + x_2 = ${sum}$ và $x_1 x_2 = ${prod}$.<br>Ta có $M = x_1^2 + x_2^2 = (x_1 + x_2)^2 - 2x_1 x_2 = ${sum}^2 - 2 \\cdot ${prod} = ${sumSq}$.`
+                        steps: [
+                            { title: 'Bước 1: Kiểm tra biệt thức $\\Delta$', content: `Phương trình có $a = 1, b = -${sum}, c = ${prod}$.<br>$$\\Delta = b^2 - 4ac = (-${sum})^2 - 4 \\cdot 1 \\cdot ${prod} = ${delta} \\ge 0.$$Vậy phương trình luôn có hai nghiệm $x_1, x_2$.` },
+                            { title: 'Bước 2: Áp dụng hệ thức Vi-ét', content: `$$\\begin{cases} x_1 + x_2 = -\\frac{b}{a} = ${sum} \\\\ x_1 x_2 = \\frac{c}{a} = ${prod} \\end{cases}$$` },
+                            { title: 'Bước 3: Biến đổi biểu thức đối xứng', content: `$$M = x_1^2 + x_2^2 = (x_1 + x_2)^2 - 2x_1 x_2 = ${sum}^2 - 2 \\cdot ${prod} = ${sum * sum} - ${2 * prod} = ${sumSq}.$$` },
+                            { title: 'Kết luận', content: `Vậy $M = ${sumSq}$. Chọn đáp án **B**.` }
+                        ],
+                        pitfall: `Trong bài thi tự luận bắt buộc phải chứng minh $\\Delta \\ge 0$ (hoặc $\\Delta' \\ge 0$) trước khi áp dụng hệ thức Vi-ét.`
+                    },
+                    {
+                        id: 'q3_c',
+                        label: '3c',
+                        prompt: `Với hai nghiệm $x_1, x_2$ của phương trình trên, giá trị của biểu thức $N = \\frac{1}{x_1} + \\frac{1}{x_2}$ là:`,
+                        options: [
+                            { key: 'A', text: `$N = ${invSumStr}$` },
+                            { key: 'B', text: `$N = ${fmtFrac(prod, sum)}$` },
+                            { key: 'C', text: `$N = ${sum + prod}$` },
+                            { key: 'D', text: `$N = ${fmtFrac(-sum, prod)}$` }
+                        ],
+                        answer: 'A',
+                        steps: [
+                            { title: 'Bước 1: Kiểm tra điều kiện $x_1, x_2 \\ne 0$', content: `Do $x_1 x_2 = ${prod} \\ne 0$ nên cả hai nghiệm đều khác $0$.` },
+                            { title: 'Bước 2: Quy đồng và áp dụng Vi-ét', content: `$$N = \\frac{1}{x_1} + \\frac{1}{x_2} = \\frac{x_1 + x_2}{x_1 x_2} = \\frac{${sum}}{${prod}} = ${invSumStr}.$$` },
+                            { title: 'Kết luận', content: `Chọn đáp án **A**.` }
+                        ],
+                        pitfall: `Nhớ rút gọn phân số về dạng tối giản trước khi chọn đáp án.`
                     }
                 ]
             };
 
-            // Câu 4: Hình học (Trả lời ngắn - Short Answer)
+            // --- CÂU 4: Hình học phẳng (Trả lời ngắn kèm phân tích từng bước) ---
             const radiusGeo = [5, 6, 8, 10][index % 4];
             const diamGeo = radiusGeo * 2;
-            const chordAC = [6, 8, 10, 12][index % 4];
+            const ohVal = radiusGeo / 2;
+            const ohStr = fmtFrac(radiusGeo, 2);
 
             const q4 = {
                 id: 'Q4',
@@ -519,7 +631,12 @@
                         placeholder: 'Ví dụ: 180',
                         hint: 'Vì $MA, MB$ là tiếp tuyến của $(O)$ nên $MA \\perp OA$ và $MB \\perp OB$.',
                         answer: '180',
-                        explanation: `Do $MA, MB$ là hai tiếp tuyến của $(O)$ nên $\\widehat{MAO} = 90^\\circ$ và $\\widehat{MBO} = 90^\\circ$.<br>Suy ra $\\widehat{MAO} + \\widehat{MBO} = 90^\\circ + 90^\\circ = 180^\\circ$. Do đó tứ giác $MAOB$ nội tiếp đường tròn đường kính $OM$.`
+                        steps: [
+                            { title: 'Bước 1: Xác định các góc vuông', content: `Vì $MA$ là tiếp tuyến của $(O)$ tại $A$ nên $MA \\perp OA \\Rightarrow \\widehat{MAO} = 90^\\circ$.<br>Vì $MB$ là tiếp tuyến của $(O)$ tại $B$ nên $MB \\perp OB \\Rightarrow \\widehat{MBO} = 90^\\circ$.` },
+                            { title: 'Bước 2: Xét tổng hai góc đối của tứ giác $MAOB$', content: `$$\\widehat{MAO} + \\widehat{MBO} = 90^\\circ + 90^\\circ = 180^\\circ.$$` },
+                            { title: 'Kết luận', content: `Tứ giác $MAOB$ nội tiếp đường tròn (dấu hiệu tổng hai góc đối bằng $180^\\circ$). Đáp số: **180**.` }
+                        ],
+                        pitfall: `Ghi rõ giả thiết "là hai tiếp tuyến cắt nhau tại $M$" để chứng minh hai góc vuông chặt chẽ.`
                     },
                     {
                         id: 'q4_b',
@@ -528,7 +645,12 @@
                         placeholder: 'Nhập độ dài (cm)...',
                         hint: 'Tâm đường tròn ngoại tiếp tứ giác $MAOB$ là trung điểm của đoạn $OM$.',
                         answer: `${diamGeo}`,
-                        explanation: `Tứ giác $MAOB$ có $\\widehat{MAO} = \\widehat{MBO} = 90^\\circ$ nên nội tiếp đường tròn đường kính $OM = ${diamGeo}\\text{ cm}$.`
+                        steps: [
+                            { title: 'Bước 1: Xác định tâm và đường kính', content: `Hai tam giác vuông $\\triangle MAO$ (vuông tại $A$) và $\\triangle MBO$ (vuông tại $B$) có chung cạnh huyền $OM$.` },
+                            { title: 'Bước 2: Kết luận độ dài đường kính', content: `Do đó 4 điểm $M, A, O, B$ cùng thuộc đường tròn đường kính $OM = ${diamGeo}\\text{ cm}$.` },
+                            { title: 'Kết luận', content: `Đáp số: **${diamGeo}**.` }
+                        ],
+                        pitfall: `Đừng nhầm lẫn giữa **đường kính** ($OM = ${diamGeo}\\text{ cm}$) và **bán kính** ($\\frac{OM}{2} = ${radiusGeo}\\text{ cm}$).`
                     },
                     {
                         id: 'q4_c',
@@ -536,14 +658,20 @@
                         prompt: `Tính độ dài đoạn thẳng $OH$ (cm). (Nhập số thập phân hoặc phân số, vd: 2.5 hoặc 5/2)`,
                         placeholder: 'Ví dụ: 2.5',
                         hint: 'Sử dụng hệ thức lượng trong tam giác vuông $OAM$ có đường cao $AH$: $OA^2 = OH \\cdot OM$.',
-                        answer: `${radiusGeo / 2}`,
-                        acceptAlts: [`${radiusGeo / 2}`, `${radiusGeo}/2`, `${(radiusGeo / 2).toString().replace('.', ',')}`],
-                        explanation: `Xét $\\triangle OAM$ vuông tại $A$ có đường cao $AH$ ($OM \\perp AB$ do tính chất hai tiếp tuyến cắt nhau).<br>Theo hệ thức lượng: $OA^2 = OH \\cdot OM \\Rightarrow OH = \\frac{OA^2}{OM} = \\frac{${radiusGeo}^2}{${diamGeo}} = ${radiusGeo / 2}\\text{ cm}$.`
+                        answer: `${ohVal}`,
+                        acceptAlts: [`${ohVal}`, `${radiusGeo}/2`, `${ohVal.toString().replace('.', ',')}`],
+                        steps: [
+                            { title: 'Bước 1: Chứng minh $OM \\perp AB$ tại $H$', content: `Ta có $OA = OB = R$ và $MA = MB$ (tính chất hai tiếp tuyến cắt nhau) nên $OM$ là đường trung trực của đoạn thẳng $AB$. Do đó $OM \\perp AB$ tại $H$.` },
+                            { title: 'Bước 2: Áp dụng hệ thức lượng trong $\\triangle OAM$ vuông tại $A$', content: `Vì $AH$ là đường cao ứng với cạnh huyền $OM$, ta có:$$OA^2 = OH \\cdot OM \\implies OH = \\frac{OA^2}{OM}.$$` },
+                            { title: 'Bước 3: Thay số và tính toán', content: `$$OH = \\frac{${radiusGeo}^2}{${diamGeo}} = \\frac{${radiusGeo * radiusGeo}}{${diamGeo}} = ${ohStr} = ${ohVal}\\text{ (cm)}.$$` },
+                            { title: 'Kết luận', content: `Độ dài đoạn thẳng $OH$ là **${ohVal} cm**.` }
+                        ],
+                        pitfall: `Bắt buộc phải chứng minh $OM \\perp AB$ (qua đường trung trực) trước khi gọi $AH$ là đường cao để dùng hệ thức lượng.`
                     }
                 ]
             };
 
-            // Câu 5: Nâng cao / Cực trị / Bất đẳng thức
+            // --- CÂU 5: Bài toán nâng cao / Cực trị / Bất đẳng thức ---
             const cVal = 4 + (index % 5) * 2;
             const minVal = 2 * Math.sqrt(cVal);
             const minValStr = Number.isInteger(minVal) ? `${minVal}` : `2\\sqrt{${cVal}}`;
@@ -565,7 +693,13 @@
                             { key: 'D', text: `$\\sqrt{${cVal}}$` }
                         ],
                         answer: 'A',
-                        explanation: `Áp dụng bất đẳng thức Cô-si (AM-GM) cho hai số dương $x$ và $\\frac{${cVal}}{x}$:<br>$$P = x + \\frac{${cVal}}{x} \\ge 2\\sqrt{x \\cdot \\frac{${cVal}}{x}} = 2\\sqrt{${cVal}} = ${minValStr}.$$<br>Dấu "=" xảy ra khi $x = \\sqrt{${cVal}}$.`
+                        steps: [
+                            { title: 'Bước 1: Kiểm tra điều kiện áp dụng BĐT AM-GM', content: `Vì $x > 0$ nên cả hai số hạng $x > 0$ và $\\frac{${cVal}}{x} > 0$, đủ điều kiện áp dụng bất đẳng thức AM-GM (Cô-si).` },
+                            { title: 'Bước 2: Đánh giá biểu thức', content: `$$P = x + \\frac{${cVal}}{x} \\ge 2\\sqrt{x \\cdot \\frac{${cVal}}{x}} = 2\\sqrt{${cVal}} = ${minValStr}.$$` },
+                            { title: 'Bước 3: Tìm dấu "=" xảy ra', content: `Dấu "$=$" xảy ra khi và chỉ khi:$$x = \\frac{${cVal}}{x} \\iff x^2 = ${cVal} \\iff x = \\sqrt{${cVal}} \\quad (\\text{do } x > 0).$$` },
+                            { title: 'Kết luận', content: `Vậy $\\min P = ${minValStr}$ đạt được khi $x = \\sqrt{${cVal}}$. Chọn đáp án **A**.` }
+                        ],
+                        pitfall: `Trong bài thi tự luận, nếu **quên chỉ ra dấu "=" xảy ra tại $x = \\sqrt{${cVal}}$**, học sinh sẽ bị mất 0,25/0,5 điểm.`
                     }
                 ]
             };
@@ -775,12 +909,15 @@
 
             userAnswers = {};
             checkedSubQuestions = {};
+            expandedSolutions = {};
             isSubmitted = false;
+            showAllSolutions = true;
 
             document.getElementById('view-home').classList.add('hidden');
             document.getElementById('header-home-info').classList.add('hidden');
             document.getElementById('view-practice').classList.remove('hidden');
             document.getElementById('header-practice-info').classList.remove('hidden');
+            document.getElementById('toggle-all-solutions-btn').classList.add('hidden');
 
             document.getElementById('practice-title').textContent = activeExam.title;
             document.getElementById('practice-year-badge').textContent = activeExam.year;
@@ -797,8 +934,11 @@
         function resetCurrentExam() {
             userAnswers = {};
             checkedSubQuestions = {};
+            expandedSolutions = {};
             isSubmitted = false;
+            showAllSolutions = true;
             document.getElementById('result-banner').classList.add('hidden');
+            document.getElementById('toggle-all-solutions-btn').classList.add('hidden');
             renderQuestions();
             updateProgress();
             startTimer();
@@ -823,6 +963,27 @@
                 return;
             }
             checkedSubQuestions[subId] = true;
+            expandedSolutions[subId] = true;
+            renderQuestions();
+        }
+
+        function toggleSingleSolution(subId) {
+            expandedSolutions[subId] = !expandedSolutions[subId];
+            renderQuestions();
+        }
+
+        function toggleAllSolutions() {
+            showAllSolutions = !showAllSolutions;
+            const questions = getActiveQuestions();
+            questions.flatMap(q => q.subQuestions).forEach(sq => {
+                expandedSolutions[sq.id] = showAllSolutions;
+            });
+            const btn = document.getElementById('toggle-all-solutions-btn');
+            if (btn) {
+                btn.innerHTML = showAllSolutions
+                    ? `<i data-lucide="eye-off" class="w-4 h-4"></i><span>Ẩn tất cả lời giải</span>`
+                    : `<i data-lucide="eye" class="w-4 h-4"></i><span>Hiện tất cả lời giải</span>`;
+            }
             renderQuestions();
         }
 
@@ -855,6 +1016,7 @@
 
         function submitAllExam() {
             isSubmitted = true;
+            showAllSolutions = true;
             stopTimer();
             const questions = getActiveQuestions();
             const allSubs = questions.flatMap(q => q.subQuestions);
@@ -862,28 +1024,36 @@
 
             allSubs.forEach(sq => {
                 checkedSubQuestions[sq.id] = true;
+                expandedSolutions[sq.id] = true;
                 if (isAnswerCorrect(sq, userAnswers[sq.id])) correctCount++;
             });
 
-            const total = allSubs.length;
-            const score10 = total ? ((correctCount / total) * 10).toFixed(1) : '0';
+            const toggleBtn = document.getElementById('toggle-all-solutions-btn');
+            if (toggleBtn) {
+                toggleBtn.classList.remove('hidden');
+                toggleBtn.innerHTML = `<i data-lucide="eye-off" class="w-4 h-4"></i><span>Ẩn tất cả lời giải</span>`;
+            }
 
+            const total = allSubs.length;
+            const score10 = total ? ((correctCount / total) * 10).toFixed(1) : '0.0';
             const banner = document.getElementById('result-banner');
             const iconWrap = document.getElementById('result-icon-wrap');
-            banner.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'bg-amber-50', 'border-amber-200', 'bg-rose-50', 'border-rose-200');
 
-            if (correctCount / total >= 0.8) {
+            banner.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'bg-amber-50', 'border-amber-200', 'bg-rose-50', 'border-rose-200');
+            iconWrap.classList.remove('bg-emerald-600', 'bg-amber-500', 'bg-rose-600');
+
+            if (parseFloat(score10) >= 8) {
                 banner.classList.add('bg-emerald-50', 'border-emerald-200');
-                iconWrap.className = 'w-14 h-14 rounded-2xl flex items-center justify-center text-white text-xl font-extrabold shadow-md bg-emerald-600';
-                document.getElementById('result-title').textContent = 'Xuất sắc! Bạn nắm bài rất chắc';
-            } else if (correctCount / total >= 0.5) {
+                iconWrap.classList.add('bg-emerald-600');
+                document.getElementById('result-title').textContent = 'Xuất sắc! Bạn làm rất tốt!';
+            } else if (parseFloat(score10) >= 5) {
                 banner.classList.add('bg-amber-50', 'border-amber-200');
-                iconWrap.className = 'w-14 h-14 rounded-2xl flex items-center justify-center text-white text-xl font-extrabold shadow-md bg-amber-500';
-                document.getElementById('result-title').textContent = 'Làm tốt lắm! Hãy xem lại các câu sai';
+                iconWrap.classList.add('bg-amber-500');
+                document.getElementById('result-title').textContent = 'Khá tốt! Hãy xem lại các câu sai nhé.';
             } else {
                 banner.classList.add('bg-rose-50', 'border-rose-200');
-                iconWrap.className = 'w-14 h-14 rounded-2xl flex items-center justify-center text-white text-xl font-extrabold shadow-md bg-rose-600';
-                document.getElementById('result-title').textContent = 'Cần luyện tập thêm nhé!';
+                iconWrap.classList.add('bg-rose-600');
+                document.getElementById('result-title').textContent = 'Cần cố gắng thêm! Đừng nản nhé.';
             }
 
             iconWrap.textContent = score10;
@@ -939,6 +1109,7 @@
         function renderSubQuestion(sq, isShort) {
             const userAns = userAnswers[sq.id] || '';
             const isChecked = !!checkedSubQuestions[sq.id] || isSubmitted;
+            const isExpanded = !!expandedSolutions[sq.id];
             const correct = isChecked && isAnswerCorrect(sq, userAns);
             const statusAttr = isChecked ? (correct ? 'data-status="correct"' : 'data-status="wrong"') : '';
 
@@ -1003,24 +1174,47 @@
                             </span>
                             <p class="text-slate-800 font-medium text-sm sm:text-base leading-relaxed">${sq.prompt}</p>
                         </div>
-                        ${!isSubmitted && !isChecked ? `
-                            <button onclick="checkSingleSubQuestion('${sq.id}')" class="shrink-0 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-indigo-100 text-slate-700 hover:text-indigo-700 text-xs font-bold transition">
-                                Kiểm tra
+                        <div class="flex items-center gap-2 shrink-0">
+                            ${!isSubmitted && !isChecked ? `
+                                <button onclick="checkSingleSubQuestion('${sq.id}')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-indigo-100 text-slate-700 hover:text-indigo-700 text-xs font-bold transition">
+                                    Kiểm tra
+                                </button>
+                            ` : ''}
+                            <button onclick="toggleSingleSolution('${sq.id}')" class="px-3 py-1.5 rounded-lg border border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition">
+                                ${isExpanded ? 'Ẩn lời giải' : 'Xem lời giải'}
                             </button>
-                        ` : ''}
+                        </div>
                     </div>
 
                     ${inputHtml}
 
                     ${isChecked ? `
-                        <div class="mt-4 p-4 rounded-xl border ${correct ? 'bg-emerald-50/80 border-emerald-200' : 'bg-rose-50/80 border-rose-200'}">
-                            <div class="flex items-center gap-2 font-bold text-sm mb-1.5 ${correct ? 'text-emerald-800' : 'text-rose-800'}">
-                                <i data-lucide="${correct ? 'check-circle-2' : 'x-circle'}" class="w-4 h-4"></i>
-                                ${correct ? 'Chính xác!' : `Chưa đúng. Đáp án đúng là: ${sq.answer}`}
+                        <div class="mt-4 px-4 py-2.5 rounded-xl border flex items-center gap-2 font-bold text-sm ${correct ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-rose-50 border-rose-200 text-rose-800'}">
+                            <i data-lucide="${correct ? 'check-circle-2' : 'x-circle'}" class="w-4 h-4 shrink-0"></i>
+                            <span>${correct ? 'Chính xác!' : `Chưa đúng. Đáp án đúng là: ${sq.answer}`}</span>
+                        </div>
+                    ` : ''}
+
+                    ${isExpanded ? `
+                        <div class="mt-3 p-4 sm:p-5 rounded-xl border border-indigo-100 bg-indigo-50/40 space-y-3">
+                            <div class="flex items-center gap-2 text-indigo-900 font-bold text-sm">
+                                <i data-lucide="book-open-check" class="w-4 h-4 text-indigo-600"></i>
+                                <span>Lời giải chi tiết từng bước</span>
                             </div>
-                            <div class="text-xs sm:text-sm text-slate-700 leading-relaxed">
-                                <strong class="text-slate-900">Lời giải chi tiết:</strong> ${sq.explanation}
-                            </div>
+                            <ol class="space-y-2.5">
+                                ${(sq.steps || []).map(step => `
+                                    <li class="bg-white rounded-lg border border-slate-200/80 p-3 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                                        <div class="font-bold text-indigo-700 mb-1">${step.title}</div>
+                                        <div>${step.content}</div>
+                                    </li>
+                                `).join('')}
+                            </ol>
+                            ${sq.pitfall ? `
+                                <div class="p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs sm:text-sm text-amber-900 flex items-start gap-2">
+                                    <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
+                                    <div><strong>Lưu ý / Lỗi sai thường gặp:</strong> ${sq.pitfall}</div>
+                                </div>
+                            ` : ''}
                         </div>
                     ` : ''}
                 </div>
